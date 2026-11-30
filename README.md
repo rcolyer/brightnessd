@@ -3,15 +3,16 @@
 The `brightnessd` daemon is a Linux tool for automatically regulating the
 brightness of your computer screen according to a configured daily schedule.
 The goal of this program is to reduce evening light exposure on a schedule to
-help improve sleep regulation.  The configuration file requires specifying
-the location of the /sys/class/backlight file for your system which is to be
-controlled, and then a corresponding value for the minimum and maximum
-brightness (which can differ between systems), along with the times of day to
-start and finish dimming and brightening the display.  The included
-`getbrightness` and `setbrightness` commands interoperate with this tool,
-giving a way to adjust the current brightness in such a way that
-`brightnessd` will accept the change, but gradually restore the brightness to
-the schedule.
+help improve sleep regulation.  An attempt is made at installation to
+autodetect the location of the `/sys/class/backlight` file for your system, but
+it might require correcting this in the `/etc/brightness.conf` file to the
+correct target for your backlight.  This must also have a corresponding value
+for the minimum and maximum brightness (which can differ sometimes between
+systems), along with the times of day to start and finish dimming and
+brightening the display.  The included `getbrightness` and `setbrightness`
+commands interoperate with this tool, giving a way to adjust the current
+brightness in such a way that `brightnessd` will accept the change, but
+gradually restore the brightness to the schedule.
 
 # Compiling and Installing
 
