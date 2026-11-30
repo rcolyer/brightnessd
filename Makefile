@@ -32,9 +32,17 @@ install: all
 	else \
 		echo "Found group: $$(getent group $(PERMGROUP))"; \
 	fi
-	@if ! [ -e "$(ETCDIR)/brightness.conf" ] ; \
+	@if ! [ -e "$(ETCDIR)/brightness.conf" -a "$(RESETCONF)" != "yes" ] ; \
 	then \
-		cp -i brightness.conf $(ETCDIR)/brightness.conf ; \
+		cat brightness.conf | while read line ; \
+		do \
+			if echo $$line | grep -q "^brightness_file "; \
+			then \
+				echo "brightness_file $$(/bin/ls /sys/class/backlight/*/brightness | head -n 1)"; \
+			else \
+				echo "$$line"; \
+			fi; \
+		done >$(ETCDIR)/brightness.conf; \
 	fi
 	killall brightnessd 2>/dev/null || true
 	cp brightnessd setbrightness getbrightness $(BINDIR)
