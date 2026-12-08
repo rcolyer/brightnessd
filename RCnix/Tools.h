@@ -39,7 +39,7 @@ class Tools {
     RC::UnusedVar(
       strerror_r(errno, errstr, errstr_sz)
     );
-    
+
     if (trying_to.size() > 0) {
       return (trying_to + ": " + errstr);
     }
@@ -62,15 +62,33 @@ class Tools {
       // Parent
       exit(0);
     }
-  
+
     if (setsid() == -1) {
       error_msg = Error("setsid");
       return false;
     }
-  
+
     if (chdir("/") == -1) {
       error_msg = Error("chdir");
       return false;
+    }
+
+    int nullfd = open("/dev/null", O_RDWR);
+    if (nullfd < 0) {
+      error_msg = Error("/dev/null");
+      return false;
+    }
+
+    if (dup2(nullfd, STDIN_FILENO) < 0 ||
+        dup2(nullfd, STDOUT_FILENO) < 0 ||
+        dup2(nullfd, STDERR_FILENO) < 0) {
+      error_msg = Error("dup2_null");
+      close(nullfd);
+      return false;
+    }
+
+    if (nullfd > STDERR_FILENO) {
+      close(nullfd);
     }
 
     return true;
